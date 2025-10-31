@@ -240,7 +240,7 @@ def dashboard_general():
             color_discrete_sequence=px.colors.qualitative.Set3
         )
         fig.update_traces(textposition='inside', textinfo='percent+label')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
     
     with col2:
         st.subheader("Top 10 Razas Más Comunes")
@@ -254,7 +254,7 @@ def dashboard_general():
             labels={'x': 'Cantidad', 'y': 'Raza'}
         )
         fig.update_layout(showlegend=False, height=400)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
     
     # Alertas de recordatorios urgentes
     st.subheader("Alertas Prioritarias")
@@ -287,7 +287,7 @@ def dashboard_general():
                 'recordatorios_pendientes': 'Recordatorios'
             }
         ),
-        use_container_width=True,
+        width='stretch',
         height=400
     )
 
@@ -386,7 +386,7 @@ def gestion_mascotas():
         
         # Mostrar resultados
         if len(df) > 0:
-            st.dataframe(df, use_container_width=True)
+            st.dataframe(df, width='stretch')
             
             # Selector de mascota para edición
             mascota_editar = st.selectbox(
@@ -498,7 +498,7 @@ def recordatorios():
         })
         
         # Mostrar tabla sin estilos personalizados (Streamlit maneja los colores automáticamente)
-        st.dataframe(display_df, use_container_width=True, height=500)
+        st.dataframe(display_df, width='stretch', height=500)
         
         # Marcar como completado
         st.subheader("Marcar Recordatorio como Completado")
@@ -540,6 +540,34 @@ def consulta_avanzada():
             HAVING COUNT(v.id) > 5
             ORDER BY total_visitas DESC
         """,
+        "Mascotas que comparten el mismo nombre": """
+            SELECT 
+                m.nombre as nombre_mascota,
+                COUNT(*) as cantidad,
+                STRING_AGG(DISTINCT m.especie, ', ') as especies,
+                STRING_AGG(c.nombre, ', ') as dueños
+            FROM mascotas m
+            JOIN clientes c ON m.cliente_id = c.id
+            WHERE m.activo = TRUE
+            GROUP BY m.nombre
+            HAVING COUNT(*) > 1
+            ORDER BY cantidad DESC, m.nombre
+        """,
+        "Dueños con más de 1 mascota": """
+            SELECT 
+                c.nombre as dueño,
+                c.telefono,
+                c.email,
+                COUNT(m.id) as total_mascotas,
+                STRING_AGG(DISTINCT m.especie, ', ') as especies,
+                STRING_AGG(m.nombre, ', ') as nombres_mascotas
+            FROM clientes c
+            JOIN mascotas m ON c.id = m.cliente_id
+            WHERE m.activo = TRUE
+            GROUP BY c.id, c.nombre, c.telefono, c.email
+            HAVING COUNT(m.id) > 1
+            ORDER BY total_mascotas DESC
+        """,
         "Vacunas próximas a vencer (30 días)": """
             SELECT m.nombre, vac.nombre_vacuna, vac.fecha_proxima_dosis, c.nombre as dueño, c.telefono
             FROM vacunas vac
@@ -577,7 +605,7 @@ def consulta_avanzada():
             
             if len(result_df) > 0:
                 st.success(f"Consulta ejecutada exitosamente. {len(result_df)} registros encontrados.")
-                st.dataframe(result_df, use_container_width=True)
+                st.dataframe(result_df, width='stretch')
                 
                 # Opción de descarga
                 csv = result_df.to_csv(index=False)

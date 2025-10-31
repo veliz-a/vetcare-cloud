@@ -1,0 +1,37 @@
+# Configuración de pytest para VetCare Cloud
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+# Marcadores personalizados
+markers = [
+    "integration: Tests de integración con servicios externos",
+    "unit: Tests unitarios",
+    "slow: Tests que toman tiempo",
+]
+
+# Opciones de ejecución
+addopts = """
+    -v
+    --strict-markers
+    --tb=short
+    --cov=.
+    --cov-report=html
+    --cov-report=term-missing
+    --cov-fail-under=60
+"""
+
+# Ignorar warnings específicos
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]
+
+# Variables de entorno para tests
+env = [
+    "SKIP_STREAMLIT_TESTS=1",
+]

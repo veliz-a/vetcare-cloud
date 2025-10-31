@@ -121,7 +121,96 @@ docker-compose ps
 
 ---
 
-## 📊 Modelo de Datos
+## �️ Scripts de Utilidad
+
+El proyecto incluye múltiples scripts para facilitar el desarrollo y testing:
+
+### PowerShell (Windows) - `scripts.ps1`
+
+```powershell
+# Ver todos los comandos disponibles
+.\scripts.ps1 help
+
+# Instalación
+.\scripts.ps1 install        # Dependencias de producción
+.\scripts.ps1 install-dev    # Dependencias de desarrollo
+.\scripts.ps1 env            # Crear/activar virtual environment
+
+# Testing
+.\scripts.ps1 test           # Tests unitarios
+.\scripts.ps1 test-all       # Todos los tests
+.\scripts.ps1 coverage       # Tests con cobertura (abre reporte HTML)
+.\scripts.ps1 integration    # Tests de integración
+
+# Calidad de Código
+.\scripts.ps1 lint           # Verificar con flake8
+.\scripts.ps1 format         # Formatear con black
+
+# Ejecución
+.\scripts.ps1 run            # Ejecutar aplicación Streamlit
+
+# Docker
+.\scripts.ps1 docker-build   # Construir imagen
+.\scripts.ps1 docker-run     # Ejecutar con docker-compose
+.\scripts.ps1 docker-test    # Tests en Docker
+
+# Utilidades
+.\scripts.ps1 clean          # Limpiar archivos temporales
+```
+
+### Python - `run_tests.py`
+
+```bash
+# Ver ayuda
+python run_tests.py help
+
+# Ejecutar tests
+python run_tests.py unit         # Tests unitarios
+python run_tests.py integration  # Tests de integración
+python run_tests.py coverage     # Con cobertura
+python run_tests.py lint         # Linting
+python run_tests.py docker       # En Docker
+```
+
+### Makefile (Linux/Mac)
+
+```bash
+# Ver comandos disponibles
+make help
+
+# Instalación
+make install       # Dependencias de producción
+make install-dev   # Dependencias de desarrollo
+
+# Testing
+make test          # Tests unitarios
+make test-all      # Todos los tests
+make coverage      # Con cobertura
+
+# Calidad
+make lint          # Verificar código
+make format        # Formatear código
+
+# Ejecución
+make run           # Ejecutar app
+make docker-build  # Build Docker
+make docker-run    # Ejecutar Docker Compose
+
+# Limpieza
+make clean         # Limpiar archivos temporales
+```
+
+### Características de los Scripts
+
+✅ **Instalación automática de dependencias**
+✅ **Ejecución de tests con reportes**
+✅ **Apertura automática de reportes HTML**
+✅ **Validación de ambiente de trabajo**
+✅ **Integración con Docker**
+✅ **Mensajes de ayuda descriptivos**
+✅ **Códigos de salida apropiados para CI/CD**
+
+---
 
 ### Esquema de Base de Datos
 
@@ -264,24 +353,135 @@ recordatorios
 
 ## 🧪 Testing
 
+### Suite Completa de Tests
+
+El proyecto incluye una suite profesional de tests con **900+ líneas de código** cubriendo:
+
+#### Tests Implementados
+
+1. **Tests de Base de Datos** (`tests/test_database.py`)
+   - Conexión a Supabase
+   - Validación de queries
+   - Integridad de datos
+   - Tests de integración con BD real
+
+2. **Tests de Aplicación** (`tests/test_app.py`)
+   - Configuración de app
+   - Procesamiento de datos con Pandas
+   - Lógica de negocio
+   - Operaciones de DataFrames
+   - Manejo de errores
+   - Componentes de Streamlit
+
+3. **Tests de IA** (`tests/test_ai.py`)
+   - Configuración de Gemini
+   - Generación de recomendaciones
+   - Modelos de IA
+   - Parsing de respuestas
+   - Manejo de errores de API
+
 ### Ejecutar Tests
 
-```bash
+**Opción 1: Script PowerShell (Recomendado para Windows)**
+```powershell
 # Instalar dependencias de testing
-pip install pytest pytest-cov
+.\scripts.ps1 install-dev
 
-# Ejecutar suite de tests
-pytest tests/ -v --cov=vet_app
+# Tests unitarios
+.\scripts.ps1 test
 
-# Reporte HTML de cobertura
-pytest --cov=vet_app --cov-report=html
+# Tests con cobertura
+.\scripts.ps1 coverage
+
+# Tests de integración (requiere credenciales)
+.\scripts.ps1 integration
+
+# Tests en Docker
+.\scripts.ps1 docker-test
 ```
 
-### Tipos de Tests Implementados
+**Opción 2: pytest directamente**
+```bash
+# Instalar dependencias
+pip install -r requirements-dev.txt
 
-1. **Tests Unitarios**: Funciones de transformación de datos
-2. **Tests de Integración**: Conexión Supabase + Gemini
-3. **Tests de UI**: Componentes Streamlit (smoke tests)
+# Ejecutar todos los tests
+pytest tests/ -v
+
+# Solo tests unitarios
+pytest tests/ -v -m "not integration"
+
+# Con cobertura
+pytest tests/ --cov=. --cov-report=html --cov-report=term-missing
+
+# Test específico
+pytest tests/test_database.py::TestSupabaseConnection -v
+```
+
+**Opción 3: Script Python**
+```bash
+python run_tests.py unit         # Tests unitarios
+python run_tests.py coverage     # Con cobertura
+python run_tests.py integration  # Tests de integración
+python run_tests.py docker       # En Docker
+```
+
+### Ver Reporte de Cobertura
+
+```powershell
+.\scripts.ps1 coverage
+# Abre automáticamente htmlcov/index.html en el navegador
+```
+
+### Configuración de Tests
+
+**pyproject.toml**:
+- Cobertura mínima: 60%
+- Markers: `integration`, `unit`, `slow`
+- Generación de reportes HTML
+- Paths de tests configurados
+
+**conftest.py**:
+- Fixtures compartidos
+- Mock de Supabase client
+- Mock de Gemini model
+- Datos de ejemplo (mascotas, clientes, visitas)
+
+### CI/CD con GitHub Actions
+
+El proyecto incluye pipeline completo en `.github/workflows/tests.yml`:
+
+**Jobs**:
+1. **test**: Matrix de Python 3.11, 3.12, 3.13
+2. **integration-test**: Tests de integración (solo main branch)
+3. **docker-test**: Validación de build Docker
+
+**Features**:
+- ✅ Ejecución automática en push/PR
+- ✅ Codecov integration para cobertura
+- ✅ Linting con flake8
+- ✅ Health checks de servicios
+- ✅ Caché de dependencias
+
+### Métricas de Testing
+
+| Métrica | Valor | Estado |
+|---------|-------|--------|
+| **Cobertura Total** | 60%+ | ✅ Objetivo |
+| **Tests Totales** | 50+ | ✅ |
+| **Líneas de Código de Tests** | 900+ | ✅ |
+| **Tiempo Ejecución** | < 30s | ⚡ |
+| **Tests de Integración** | 10+ | ✅ |
+
+### Documentación Completa
+
+Ver `tests/README.md` para:
+- Instrucciones detalladas de setup
+- Comandos de ejecución
+- Integración con Docker
+- Debugging de tests
+- Best practices
+- Troubleshooting
 
 ---
 
@@ -290,28 +490,55 @@ pytest --cov=vet_app --cov-report=html
 ```
 vetcare-cloud/
 │
-├── vet_app.py                 # Aplicación principal Streamlit
+├── vet_app.py                 # Aplicación principal Streamlit (657 líneas)
 ├── veterinaria_schema.sql     # Script de creación de DB
-├── requirements.txt           # Dependencias Python
-├── Dockerfile                 # Imagen Docker
-├── docker-compose.yml         # Orquestación de servicios
+├── requirements.txt           # Dependencias Python de producción
+├── requirements-dev.txt       # Dependencias de desarrollo y testing
+├── Dockerfile                 # Imagen Docker optimizada
+├── docker-compose.yml         # Orquestación multi-servicio
 ├── .gitignore                 # Archivos ignorados por Git
-├── README.md                  # Este archivo
+├── README.md                  # Este archivo (documentación principal)
 │
 ├── .streamlit/
 │   ├── config.toml            # Configuración de Streamlit
 │   └── secrets.toml           # Secretos (NO SUBIR A GIT)
 │
-├── tests/
-│   ├── test_database.py       # Tests de BD
-│   ├── test_ai.py             # Tests de IA
-│   └── test_app.py            # Tests de aplicación
+├── .github/
+│   └── workflows/
+│       └── tests.yml          # CI/CD Pipeline (GitHub Actions)
 │
-└── docs/
+├── tests/                     # Suite completa de tests (900+ líneas)
+│   ├── __init__.py
+│   ├── conftest.py            # Fixtures compartidos
+│   ├── test_database.py       # Tests de base de datos (200+ líneas)
+│   ├── test_app.py            # Tests de aplicación (400+ líneas)
+│   ├── test_ai.py             # Tests de IA (300+ líneas)
+│   └── README.md              # Documentación detallada de testing
+│
+├── scripts/                   # Scripts de utilidad
+│   ├── scripts.ps1            # PowerShell para Windows
+│   ├── run_tests.py           # Python script para tests
+│   └── Makefile               # Make para Linux/Mac
+│
+├── pyproject.toml             # Configuración de pytest
+│
+└── docs/                      # Documentación adicional
     ├── arquitectura.md        # Diagrama detallado
     ├── manual_usuario.pdf     # Manual de uso
     └── presentacion.pptx      # Slides de exposición
 ```
+
+### Desglose por Tamaño
+
+| Tipo de Archivo | Cantidad | Líneas Totales |
+|-----------------|----------|----------------|
+| **Python (.py)** | 5+ | 1,600+ |
+| **Tests** | 4 | 900+ |
+| **SQL** | 1 | 200+ |
+| **YAML/TOML** | 3 | 150+ |
+| **Markdown** | 3 | 800+ |
+| **Docker** | 2 | 100+ |
+| **Scripts** | 3 | 400+ |
 
 ---
 
