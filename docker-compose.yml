@@ -1,0 +1,88 @@
+# docker-compose.yml para VetCare Cloud
+version: '3.8'
+
+services:
+  # Aplicación Streamlit
+  streamlit:
+    build: .
+    container_name: vetcare-streamlit
+    ports:
+      - "8501:8501"
+    environment:
+      - STREAMLIT_SERVER_PORT=8501
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+    volumes:
+      - ./vet_app.py:/app/vet_app.py
+      - ./.streamlit:/root/.streamlit
+    restart: unless-stopped
+    networks:
+      - vetcare-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Base de datos PostgreSQL local (opcional para desarrollo)
+  # Comentar si se usa Supabase en producción
+  postgres:
+    image: postgres:15-alpine
+    container_name: vetcare-postgres
+    environment:
+      POSTGRES_DB: vetcare_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vetcare2024}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./veterinaria_schema.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+    networks:
+      - vetcare-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # pgAdmin para gestión visual de base de datos (opcional)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: vetcare-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@vetcare.com
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin123}
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    restart: unless-stopped
+    networks:
+      - vetcare-network
+    depends_on:
+      - postgres
+
+  # Nginx como proxy reverso (opcional para producción)
+  nginx:
+    image: nginx:alpine
+    container_name: vetcare-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    restart: unless-stopped
+    networks:
+      - vetcare-network
+    depends_on:
+      - streamlit
+
+networks:
+  vetcare-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  pgadmin-data:
